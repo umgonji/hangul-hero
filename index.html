@@ -183,7 +183,7 @@ h1,h2,p{margin:0;font-weight:400}
   <button class="link" id="sndHome">소리 확인</button>
        <button class="link" id="galOpen">필살기 구경 (영웅·악당 바꿔 보기)</button>
        <button class="link" id="bkOut">기록 내보내기 (파일로 저장)</button>
-       <button class="link" id="bkIn">기록 불러오기</button><input type="file" accept=".json,application/json" id="bkFile" hidden>
+       <button class="link" id="bkIn">기록 불러오기</button><button class="link" id="appDl">📥 앱 파일 받기 (GitHub용 index.html)</button><input type="file" accept=".json,application/json" id="bkFile" hidden>
        <button class="link" id="vpOpen">🔊 목소리 고르기 (말투·빠르기)</button>
        <input type="file" accept="image/*" id="faceFile" hidden><input type="file" accept="image/*" capture="user" id="faceCam" hidden>
   </div></details>
@@ -436,6 +436,9 @@ img.inkFly{position:fixed;z-index:60;border-radius:18px;background:#fff;border:3
 <p class="vpNote" id="vpNote"></p>
 <div class="hqBtns"><button class="vb" id="vpTry1">📢 설명 들어 보기</button><button class="vb" id="vpTry2">🦸 영웅 들어 보기</button></div>
 <button class="go2 hqOk" id="vpClose">다 골랐어!</button></div></div>
+<div class="wdAsk" id="gwBox" role="dialog" aria-label="쓸 단어 고르기"><div class="wdCard gwCard"><div class="gwHead"><b class="hqT">🎯 어떤 단어를 써 볼까?</b><button class="vb" id="gwFree">그냥 마음대로</button></div><div class="gwBody" id="gwBody"></div>
+<div class="gwAdd"><input id="gwIn" maxlength="8" placeholder="부모님: 새 단어 넣기 (예: 우진)" autocomplete="off"><button class="vb" id="gwAddB">넣기</button></div>
+<button class="vb" id="gwClose">닫기</button></div></div>
 <div class="wdAsk" id="heroQ" role="dialog" aria-label="영웅 바꾸기"><div class="wdCard hqCard"><div class="hqHead"><b class="hqT">영웅을 바꿀래?</b><button class="vb hqVil" id="hqVil"><span class="hqVilPic" id="hqVilPic"></span>악당도 바꿀래</button></div><div class="hqGrid" id="hqGrid"></div><div class="hqBtns"><button class="go2 hqOk" id="hqNo">이 영웅으로!</button><button class="vb" id="hqX">닫기</button></div></div></div>
 <div id="bye" aria-live="polite"><div class="byeH" id="byeHero"></div><svg class="byeHand" viewBox="0 0 80 90" aria-hidden="true"><path d="M22 86 q-14 -26 -12 -46 q2 -8 9 -4 l6 16 l-4 -38 q1 -9 9 -6 l5 30 l0 -36 q4 -8 10 0 l1 36 l5 -30 q6 -7 9 2 l-3 36 l8 -12 q8 -4 9 4 q-6 26 -20 48z" fill="#FFD8B5" stroke="#1B1B2F" stroke-width="4" stroke-linejoin="round"/></svg><b id="byeTxt"></b><small>화면을 누르면 기지로 돌아가요</small></div>
 <style>
@@ -475,7 +478,7 @@ img.inkFly{position:fixed;z-index:60;border-radius:18px;background:#fff;border:3
 <section class="screen" id="fac">
   <div class="top"><h1>글자 공장</h1><div class="fMode"><button class="buddy" aria-label="내 영웅"></button><button class="vb fBookTop" id="fBook" aria-label="지난 공책 보기">📒</button><button class="vb" id="fM1">미션</button><button class="vb" id="fM2">마음대로</button></div></div>
   <div class="fTop"><div class="fTarget" id="fTarget"><span>만들 글자</span><b id="fT"></b><button class="spk" id="fSpk" aria-label="다시 듣기"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
-  <div class="fMach" id="fMach"><div class="fSlot c" id="fC"></div><i>+</i><div class="fSlot v" id="fV"></div><button class="fBadd" id="fBt" aria-label="받침 넣기"><b>+</b>받침</button><i class="fbx">+</i><span class="fBw fbx"><div class="fSlot b" id="fB" aria-label="받침 칸"></div><button class="fBoff" id="fBoff" aria-label="받침 칸 닫기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="display:block;margin:auto"><path d="M5 5l14 14M19 5L5 19" stroke="#1B1B2F" stroke-width="3.4" stroke-linecap="round"/></svg></button></span><i>=</i><div class="fOut" id="fOut">?</div></div><div class="fNote" id="fNote"><div class="fLine" id="fLine" aria-label="공책"></div><div class="fNB"><button id="fRead" aria-label="읽어 줘"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg></button><button id="fDel" aria-label="한 글자 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M13 9l5 6M18 9l-5 6"/></svg></button><button id="fSave" class="fSaveBtn" aria-label="공책에 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="15" height="18" rx="2" fill="#FFC300" stroke="#1B1B2F" stroke-width="2"/><path d="M8 3v18" stroke="#1B1B2F" stroke-width="2"/><path d="M11 8h5M11 12h5" stroke="#1B1B2F" stroke-width="1.8" stroke-linecap="round"/></svg>저장</button></div></div></div>
+  <div class="fMRow"><div class="fMach" id="fMach"><div class="fSlot c" id="fC"></div><i>+</i><div class="fSlot v" id="fV"></div><button class="fBadd" id="fBt" aria-label="받침 넣기"><b>+</b>받침</button><i class="fbx">+</i><span class="fBw fbx"><div class="fSlot b" id="fB" aria-label="받침 칸"></div><button class="fBoff" id="fBoff" aria-label="받침 칸 닫기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="display:block;margin:auto"><path d="M5 5l14 14M19 5L5 19" stroke="#1B1B2F" stroke-width="3.4" stroke-linecap="round"/></svg></button></span><i>=</i><div class="fOut" id="fOut">?</div></div><div class="fMB"><button class="fHear" id="fHear" aria-label="들어 보기"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="fClr" id="fClr" aria-label="다 지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg></button></div></div><div class="fNote" id="fNote"><button class="fGoal" id="fGoal" aria-label="쓸 단어 정하기"><span class="fgI">🎯</span><span class="fgW">단어 정하기</span></button><div class="fLine" id="fLine" aria-label="공책"></div><div class="fNB"><button id="fRead" aria-label="읽어 줘"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg></button><button id="fDel" aria-label="한 글자 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M13 9l5 6M18 9l-5 6"/></svg></button><button id="fSave" class="fSaveBtn" aria-label="공책에 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="15" height="18" rx="2" fill="#FFC300" stroke="#1B1B2F" stroke-width="2"/><path d="M8 3v18" stroke="#1B1B2F" stroke-width="2"/><path d="M11 8h5M11 12h5" stroke="#1B1B2F" stroke-width="1.8" stroke-linecap="round"/></svg>저장</button></div></div></div>
   
   <div class="fWork"><div class="fPad" id="fPad"><div class="fRow" id="fRowC"></div><div class="fRow" id="fRowV"></div><div class="fRow" id="fRowB"></div></div>
   </div>
@@ -992,6 +995,12 @@ const build2=m=>{const T=tgtOf(m),made=P.made[m.c]||[],W=m.wins,ti=Math.max(0,W.
   {t:'pick',ask:'"'+T+'"'+(bat(T)?'을':'를')+' 찾아봐!',say:T+'! '+J(T,'을','를')+' 찾아봐!',ans:T,opts:shuffle([T,alt(ti),near(ti)]),syl:1,ok:'맞았어! '+T+'!'},
   Object.assign({t:'why'},st.why,{opts:shuffle(st.why.opts)}),
   Object.assign({t:'order'},st.order,{shuf:shufNot(3)})]};
+const LOOKC={'ㄱ':'ㅋ','ㄴ':'ㄷ','ㄷ':'ㅌ','ㄹ':'ㄷ','ㅁ':'ㅂ','ㅂ':'ㅍ','ㅅ':'ㅈ','ㅇ':'ㅎ','ㅈ':'ㅊ','ㅊ':'ㅈ','ㅋ':'ㄱ','ㅌ':'ㄷ','ㅍ':'ㅂ','ㅎ':'ㅇ','ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
+const LOOKV={'ㅏ':'ㅓ','ㅓ':'ㅏ','ㅑ':'ㅕ','ㅕ':'ㅑ','ㅗ':'ㅜ','ㅜ':'ㅗ','ㅛ':'ㅠ','ㅠ':'ㅛ','ㅡ':'ㅣ','ㅣ':'ㅡ','ㅐ':'ㅔ','ㅔ':'ㅐ','ㅚ':'ㅟ','ㅟ':'ㅚ','ㅘ':'ㅝ','ㅝ':'ㅘ','ㅢ':'ㅟ'};
+const decoys=q=>{const two=(x,look,pool)=>{const o=[];if(look&&look!==x)o.push(look);const r=shuffle(pool.filter(y=>y!==x&&!o.includes(y)));while(o.length<2&&r.length)o.push(r.shift());return o};
+ const BC=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ'],XV=['ㅐ','ㅔ','ㅚ','ㅟ','ㅘ','ㅝ','ㅢ'];
+ if(q.bat){const [c0]=splitSyl(q.c);return [two(q.c,syl(LOOKC[c0]||'ㄴ','ㅏ'),BC.map(c=>syl(c,'ㅏ'))),two(q.v,LOOKC[q.v],['ㄱ','ㄴ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ'])]}
+ return [two(q.c,LOOKC[q.c],BC.concat(['ㅋ','ㅌ','ㅍ','ㅊ'])),two(q.v,LOOKV[q.v],XV.includes(q.v)?XV:ALLV)]};
 const build=m=>{if(m.town>=2)return build2(m);const c=m.c,n=NAME[c],sylC=Object.keys(CH).filter(x=>x!==c);
  const made=(P.made&&P.made[c])||[],fresh=a=>[...shuffle(a.filter(v=>!made.includes(syl(c,v)))),...shuffle(a.filter(v=>made.includes(syl(c,v))))];
  const T=tgtOf(m),tv=ALLV.find(v=>syl(c,v)===T)||'ㅏ',sideT=VS.includes(tv);
@@ -1422,16 +1431,16 @@ const sylB=(c,v,b)=>String.fromCharCode(syl(c,v).charCodeAt(0)+(b?JONG[b]:0));
 const hasB=y=>(y.charCodeAt(0)-0xAC00)%28>0;
 const XC=['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'];let fXc=false;
 const XV=['ㅐ','ㅔ','ㅒ','ㅖ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ','ㅢ'];let fXv=false;
-let fMode=1,fTgt='',fc=null,fv=null,fb=null,fMiss=0,fBusy=false,fBack=0,fBtOn=false,fCur='',NOTE='';
+let fMode=1,fTgt='',fc=null,fv=null,fb=null,fMiss=0,fBusy=false,fBack=0,fBtOn=false,fCur='',NOTE='',fGoal='',fGoalPic='',gMiss=0,gHint=false;
 let fPrev='';const facPick=()=>{let y;do{y=rnd(ALLSYL())}while(y===fPrev);fPrev=y;return y};
-const facDraw=()=>{const F=$('fac');F.classList.toggle('free',fMode===2);F.classList.toggle('bt',false);F.classList.toggle('hasb',fMode===2&&!!fb);
+const facDraw=()=>{const F=$('fac');F.classList.toggle('hasany',!!(fc||fv||fb));F.classList.toggle('free',fMode===2);F.classList.toggle('bt',false);F.classList.toggle('hasb',fMode===2&&!!fb);
  $('fM1').classList.toggle('on',fMode===1);$('fM2').classList.toggle('on',fMode===2);$('fT').textContent=fTgt;
  const CL=fMode===2&&fXc?XC:Object.keys(CH);$('fRowC').innerHTML=CL.map(c=>`<button data-c="${c}" class="${c===fc?'sel':''}" aria-label="${NAME[c]}">${c}</button>`).join('')+(fMode===2?`<button class="fXv" id="fXc" aria-label="${fXc?'기본 자음':'쌍자음 보기'}">${fXc?'ㄱㄴ<small>기본</small>':'ㄲㄸ<small>더 보기</small>'}</button>`:'');
  const VL=fMode===2&&fXv?XV:ALLV;$('fRowV').innerHTML=VL.map(v=>`<button data-v="${v}" class="${v===fv?'sel':''}" aria-label="${NAME[v]}">${v}</button>`).join('')+(fMode===2?`<button class="fXv" id="fXv" aria-label="${fXv?'기본 모음':'다른 모음 더 보기'}">${fXv?'ㅏㅓ<small>기본</small>':'ㅐㅘ<small>더 보기</small>'}</button>`:'');
  $('fRowB').innerHTML=BTS.map(k=>`<button data-b="${k}" class="${k===fb?'sel':''}" aria-label="${NAME[k]} 받침">${k}</button>`).join('');
  [['fC',fc],['fV',fv],['fB',fb]].forEach(([id,x])=>{$(id).textContent=x||'';$(id).classList.toggle('full',!!x)});drawNote()};
-const drawNote=()=>{$('fLine').innerHTML=NOTE?NOTE.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'<span class="cur"></span>':'';$('fLine').scrollLeft=1e6;$('fOut').classList.toggle('tap',fMode===2&&!!fCur)};
-const facReset=()=>{fc=fv=fb=null;fCur='';fMiss=0;fBusy=false;$('fOut').textContent='?';$('fOut').className='fOut';$('fNext').classList.remove('on')};
+const drawNote=()=>{$('fac').classList.toggle('hascur',fMode===2&&!!fCur);const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');if(fGoal&&fMode===2){const k=NOTE.length;$('fLine').innerHTML=`<span class="gDone">${esc(NOTE)}</span>`+[...fGoal].slice(k).map((g,i)=>`<span class="gb${i===0?' nx':''}${i===0&&gHint?' show':''}" data-i="${k+i}"><i>${esc(g)}</i></span>`).join('')+(k>=fGoal.length?'<span class="gOk">⭐</span>':'');$('fLine').classList.add('goal');$('fOut').classList.toggle('tap',!!fCur);gwBtn();return}$('fLine').classList.remove('goal');gwBtn();$('fLine').innerHTML=NOTE?esc(NOTE)+'<span class="cur"></span>':'';$('fLine').scrollLeft=1e6;$('fOut').classList.toggle('tap',fMode===2&&!!fCur)};
+const facReset=()=>{fc=fv=fb=null;fCur='';$('fac').classList.remove('hascur');fMiss=0;fBusy=false;$('fOut').textContent='?';$('fOut').className='fOut';$('fNext').classList.remove('on')};
 const facNew=(t)=>{facReset();fTgt=t||facPick();facDraw();speak("'"+fTgt+"'를 만들어 볼까? 자음 하나, 모음 하나를 골라 봐!")};
 const openFac=(t,fromWords)=>{drawBuddies();fBack=fromWords?1:0;fMode=1;show('fac');facNew(t)};
 $('fM1').addEventListener('click',()=>{fMode=1;tone([523]);facNew()});
@@ -1444,12 +1453,12 @@ const machGo=()=>{const m=$('fMach');m.classList.remove('go');void m.offsetWidth
 const showOut=(onlyB)=>{const base=syl(fc,fv),y=sylB(fc,fv,fMode===2?fb:null),o=$('fOut');o.textContent=y;fCur=y;drawNote();return {base,y}};
 let fTok=0;
 const facTry=(onlyB)=>{if(!fc||!fv)return;const tk=++fTok;fBusy=fMode===1;machGo();
- setTimeout(()=>{if(tk!==fTok)return;const speak=(t,d,o)=>{if(tk===fTok)window.__spk(t,d,o)};const {base,y}=showOut(),o=$('fOut');const q1=NAME[fc]+'이랑 '+NAME[fv]+'가 만나면?';
+ setTimeout(()=>{if(tk!==fTok)return;const speak=(t,d,o)=>{if(tk===fTok)window.__spk(t,d,o)};const {base,y}=showOut(),o=$('fOut');const q1=NAME[fc]+' 더하기 '+J(NAME[fv],'은','는')+',';
   const big=(t,d)=>speak(t+'!',d,{rate:.6,pitch:1.3});
   const sayBase=(after,done)=>speak(q1,()=>setTimeout(()=>big(base,()=>setTimeout(()=>after?after(done):(done&&done()),300)),380),{rate:.8});
-  const sayB=(done)=>speak(base+'에 '+NAME[fb]+' 받침이 붙으면?',()=>setTimeout(()=>big(y,done),380),{rate:.8});
+  const sayB=(done)=>speak(base+' 더하기 '+J(NAME[fb],'은','는')+',',()=>setTimeout(()=>big(y,done),380),{rate:.8});
   const say=(after,done)=>sayBase(after?(d=>speak(after,d)):null,done);
-  if(fMode===2){o.className='fOut ok';document.querySelectorAll('#fac .buddy').forEach(b=>{b.classList.remove('cheer');void b.offsetWidth;b.classList.add('cheer')});P.fac=(P.fac||0)+1;save();const end=()=>{fBusy=false};
+  if(fMode===2){o.className='fOut ok';document.querySelectorAll('#fac .buddy').forEach(b=>{b.classList.remove('cheer');void b.offsetWidth;b.classList.add('cheer')});P.fac=(P.fac||0)+1;save();const end=()=>{fBusy=false;if(tk===fTok)goalCheck()};
    if(fBtOn&&fb){onlyB?sayB(end):sayBase(sayB,end)}else sayBase(null,end);setTimeout(()=>{fBusy=false},4500);return}
   if(y===fTgt){o.className='fOut ok';yay();P.fac=(P.fac||0)+1;save();
    $('fNext').textContent='다음 글자 ▶';$('fNext').dataset.w='';const tk2=fTok;
@@ -1461,8 +1470,8 @@ const facTry=(onlyB)=>{if(!fc||!fv)return;const tk=++fTok;fBusy=fMode===1;machGo
    setTimeout(()=>{fBusy=false},5200)}},560)};
 const facLock=()=>fMode===1&&(fBusy||$('fNext').classList.contains('on'));
 const clearOut=()=>{$('fOut').textContent='?';$('fOut').className='fOut';fCur='';drawNote()};
-const facC=(c,asFirst)=>{if(facLock())return;if(fMode===2&&fc&&fv&&!asFirst){if(!(c in JONG)){boing();speak(NAME[c]+'은 받침이 될 수 없어!');return}facB(c,1);return}fTok++;fc=c;tone([523]);speak(NAME[fc]);facDraw();clearOut();if(fv)setTimeout(()=>facTry(0),500)};
-const facV=v=>{if(facLock())return;fTok++;fv=v;tone([659]);speak(NAME[fv]);facDraw();clearOut();if(fc)setTimeout(()=>facTry(0),500)};
+const facC=(c,asFirst)=>{if(facLock())return;fXc=false;if(fMode===2&&fGoal&&fc&&fv&&!asFirst&&NOTE.length<fGoal.length){const [nc,nv]=gsplit(fGoal[NOTE.length]);if(!(fc===nc&&fv===nv)){asFirst=1;fb=null}}if(fMode===2&&fc&&fv&&!asFirst){if(!(c in JONG)){boing();speak(NAME[c]+'은 받침이 될 수 없어!');facDraw();return}facB(c,1);return}fTok++;fc=c;tone([523]);speak(NAME[fc]);facDraw();clearOut();if(fv)setTimeout(()=>facTry(0),500)};
+const facV=v=>{if(facLock())return;fXv=false;fTok++;fv=v;tone([659]);speak(NAME[fv]);facDraw();clearOut();if(fc)setTimeout(()=>facTry(0),500)};
 const facB=(k,set)=>{if(facLock())return;fTok++;fb=set?k:(fb===k?null:k);tone([784]);facDraw();if(!fb){if(fc&&fv){showOut();speak('받침을 뺐어! '+syl(fc,fv)+'!')}else speak('받침 뺐어!');return}if(fc&&fv)setTimeout(()=>facTry(1),500)};
 $('fRowC').addEventListener('click',e=>{if(Date.now()-fSkip<400)return;const b=e.target.closest('button');if(!b)return;if(b.id==='fXc'){fXc=!fXc;tone(fXc?[523,784]:[784,523]);facDraw();speak(fXc?'쌍자음이야! 쌍기역, 쌍디귿, 쌍비읍, 쌍시옷, 쌍지읒!':'기본 자음!');return}facC(b.dataset.c)});
 $('fRowV').addEventListener('click',e=>{if(Date.now()-fSkip<400)return;const b=e.target.closest('button');if(!b)return;if(b.id==='fXv'){fXv=!fXv;tone(fXv?[659,880]:[880,659]);facDraw();speak(fXv?'다른 모음들이야! 애, 에, 와, 워, 위!':'기본 모음!');return}facV(b.dataset.v)});
@@ -1473,13 +1482,43 @@ $('fV').addEventListener('click',()=>{if(fMode!==2||!fv)return;fTok++;fv=null;fb
 // 공책
 const notes=()=>{try{return JSON.parse(localStorage.getItem('hgHeroNote')||'[]')}catch(e){return []}};
 const readTxt=t=>t.trim()?t.replace(/\n/g,' '):'';
-const putCur=()=>{if(fMode!==2||!fCur)return;fTok++;const y=fCur;fCur='';{const bd=document.querySelector('#fac .buddy'),hv=HEROES[P.hero];if(bd&&hv&&window.__FX){bd.classList.remove('cheer');void bd.offsetWidth;bd.classList.add('cheer');heroCheer($('fLine'),700,0,bd,1)}}$('fOut').classList.remove('tap');fXc=false;fXv=false;fly($('fOut'),$('fLine'),()=>{NOTE+=y;tone([880,1175]);drawNote();
+const putCur=(auto)=>{if(fMode!==2||!fCur)return;if(fGoal&&NOTE.length<fGoal.length&&fCur!==fGoal[NOTE.length]&&auto!==1){boing();speak(J(fCur,'은','는')+' '+fGoal+'에 들어갈 글자가 아니야. 다시 만들어 볼까?');return}fTok++;const y=fCur;fCur='';$('fac').classList.remove('hascur');{const bd=document.querySelector('#fac .buddy'),hv=HEROES[P.hero];if(bd&&hv&&window.__FX){bd.classList.remove('cheer');void bd.offsetWidth;bd.classList.add('cheer');heroCheer($('fLine'),700,0,bd,1)}}$('fOut').classList.remove('tap');fXc=false;fXv=false;fly($('fOut'),$('fLine'),()=>{NOTE+=y;tone([880,1175]);gMiss=0;gHint=false;drawNote();if(goalDone())return;
  const last=NOTE.split(/\s/).pop(),hit=WORDS.find(x=>x[0]===last);if(hit)setTimeout(()=>speak(last+'! 단어 숲에 있는 단어야!'),700)},1);speak(y);fc=fv=fb=null;$('fOut').textContent='?';$('fOut').className='fOut';facDraw()};
-$('fOut').addEventListener('click',putCur);
-$('fRead').addEventListener('click',()=>{const t=readTxt(NOTE);tone([659]);speak(t?t:'아직 공책이 비어 있어!',null,{rate:.75})});
-$('fDel').addEventListener('click',()=>{if(!NOTE)return;NOTE=[...NOTE].slice(0,-1).join('');tone([392]);drawNote()});
+$('fOut').addEventListener('click',()=>putCur());
+$('fClr').addEventListener('click',e=>{e.stopPropagation();if(facLock())return;fTok++;fc=fv=fb=null;fXc=false;fXv=false;document.querySelectorAll('#fPad .glow').forEach(x=>x.classList.remove('glow'));clearOut();facDraw();tone([784,523,392]);speak('싹 지웠어! 다시 만들어 봐!')});
+$('fHear').addEventListener('click',e=>{e.stopPropagation();if(!fCur||!fc||!fv){speak('먼저 글자를 만들어 봐!');return}const y=fCur,q=NAME[fc]+' 더하기 '+NAME[fv]+(fb?' 더하기 '+NAME[fb]:'')+',';tone([659]);const o=$('fOut');o.classList.remove('hear');void o.offsetWidth;o.classList.add('hear');speak(y+'!',()=>setTimeout(()=>speak(y+'!',null,{rate:.6,pitch:1.3}),450),{rate:.6,pitch:1.3})});
+const GW_FAM=[['아빠','👨'],['엄마','👩'],['할머니','👵'],['할아버지','👴'],['사랑해','❤️'],['고마워','🙏']],GW_CAR=[['소방차','🚒'],['자동차','🚗'],['경찰차','🚓'],['기차','🚂'],['버스','🚌'],['로봇','🤖']];
+const JONGI=Object.fromEntries(Object.entries(JONG).map(([k,v])=>[v,k]));
+const gsplit=y=>{const n=y.charCodeAt(0)-0xAC00;return [CHI[Math.floor(n/588)],JUI[Math.floor((n%588)/28)],n%28?JONGI[n%28]:'']};
+const canMake=w=>!!w&&[...w].every(y=>{const n=y.charCodeAt(0)-0xAC00;if(n<0||n>11171)return false;const [c,v,b]=gsplit(y);return !!c&&!!v&&(b!==undefined)&&(!(n%28)||!!b)});
+const gwBtn=()=>{const b=$('fGoal');if(!b)return;b.classList.toggle('on',!!fGoal);b.querySelector('.fgI').textContent=fGoal?(fGoalPic||'🎯'):'🎯';b.querySelector('.fgW').textContent=fGoal?'바꾸기':'단어 정하기'};
+const gwPic=w=>{const f=[...GW_FAM,...GW_CAR].find(x=>x[0]===w);if(f)return f[1];if(P.name&&w===P.name)return '🦸';const W=WORDS.find(x=>x[0]===w);return W?'🌳':'✏️'};
+const goalSay=()=>{if(!fGoal)return;const k=NOTE.length;if(k>=fGoal.length){speak(fGoal+'! 다 썼어!');return}speak(fGoal+'! '+(k?'이번엔 '+fGoal[k]+'!':'첫 글자는 '+fGoal[0]+'!'),null,{rate:.8})};
+const setGoal=w=>{fGoal=w||'';fGoalPic=w?gwPic(w):'';NOTE='';gMiss=0;gHint=false;fc=fv=fb=null;fCur='';fXc=false;fXv=false;$('fOut').textContent='?';$('fOut').className='fOut';facDraw();drawNote();$('gwBox').classList.remove('on');
+ if(fGoal){tone([523,659,784]);speak(fGoal+'를 써 볼까? 한 글자씩 만들어 봐! 첫 글자는 '+fGoal[0]+'!',null,{rate:.85})}else speak('마음대로 써 보자!')};
+const glowJ=(c,v,b,stage)=>{document.querySelectorAll('#fPad .glow').forEach(e=>e.classList.remove('glow'));const g=(row,attr,x,xs,xb)=>{const el=document.querySelector(`#${row} [data-${attr}="${x}"]`);if(el)el.classList.add('glow');else if(xs.includes(x)){const t=$(xb);t&&t.classList.add('glow')}};
+ if(stage==='b'){g('fRowC','c',b,XC,'fXc');return}if(fc!==c)g('fRowC','c',c,XC,'fXc');if(fv!==v)g('fRowV','v',v,XV,'fXv')};
+const goalCheck=()=>{if(!fGoal||fMode!==2||!fCur)return;const k=NOTE.length;if(k>=fGoal.length)return;const nx=fGoal[k],y=fCur,[nc,nv,nb]=gsplit(nx);
+ if(y===nx){document.querySelectorAll('#fPad .glow').forEach(e=>e.classList.remove('glow'));yay();speak('맞았어! '+nx+'!',()=>setTimeout(()=>putCur(1),200));return}
+ if(nb&&!fb&&fc===nc&&fv===nv){speak('좋아! '+J(y,'에','에')+' 받침을 붙이면 '+nx+'!'+(gMiss?' '+NAME[nb]+' 받침이야. 자음을 하나 더 눌러 봐!':' 자음을 하나 더 눌러 봐!'));if(gMiss){glowJ(nc,nv,nb,'b')}gMiss++;return}
+ gMiss++;boing();const part=fc===nc&&fv===nv?'받침을 바꿔 볼까?':fc===nc?'모음을 바꿔 볼까?':fv===nv?'자음을 바꿔 볼까?':'자음이랑 모음을 다시 골라 볼까?';
+ const msg=J(y,'이','가')+' 됐네! '+fGoal+'의 '+J(nx,'은','는')+' '+J(y,'이','가')+' 아니야. ';
+ if(gMiss>=2){gHint=true;drawNote();glowJ(nc,nv,nb);speak(msg+NAME[nc]+'이랑 '+NAME[nv]+(nb?', 받침 '+NAME[nb]:'')+'를 골라 봐!')}else speak(msg+part)};
+const goalDone=()=>{if(!fGoal||NOTE!==fGoal)return false;const w=fGoal;P.gw=P.gw||{};P.gw[w]=(P.gw[w]||0)+1;save();setTimeout(()=>{yay();heroPop('최고야!',2300,{center:1});heroCheer($('fLine'),1300);speak(w+'! 다 썼어! 정말 잘했어! 저장 버튼을 누르면 공책에 들어가!',null,{rate:.85});$('fSave').classList.add('pulse')},500);return true};
+const gwDraw=()=>{const my=(P.myW||[]).filter(canMake),fw=(P.words||[]).filter(canMake),done=P.gw||{};
+ const card=(w,pic,del)=>`<button class="gwC${done[w]?' done':''}" data-w="${w.replace(/"/g,'')}"><span class="gwP">${pic}</span><b>${w}</b>${done[w]?'<i class="gwS">⭐</i>':''}${del?'<span class="gwX" data-del="'+w.replace(/"/g,'')+'">✕</span>':''}</button>`;
+ const sec=(t,list)=>list.length?`<div class="gwT">${t}</div><div class="gwG">${list.join('')}</div>`:'';
+ $('gwBody').innerHTML=sec('우리 가족',[...(P.name&&canMake(P.name)?[card(P.name,'🦸')]:[]),...GW_FAM.map(([w,e])=>card(w,e))])+sec('부릉부릉 탈것',GW_CAR.map(([w,e])=>card(w,e)))+sec('단어 숲에서 찾은 단어',fw.map(w=>{const W=WORDS.find(x=>x[0]===w);return card(w,W?`<svg viewBox="0 0 100 100">${W[1]}</svg>`:'🌳')}))+sec('우리가 넣은 단어',my.map(w=>card(w,'✏️',1)))};
+$('fGoal').addEventListener('click',()=>{tone([523,659]);gwDraw();$('gwBox').classList.add('on');speak('어떤 단어를 써 볼까?')});
+$('gwBody').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){e.stopPropagation();P.myW=(P.myW||[]).filter(w=>w!==x.dataset.del);save();gwDraw();tone([392]);return}const b=e.target.closest('.gwC');if(b)setGoal(b.dataset.w)});
+$('gwFree').addEventListener('click',()=>setGoal(''));$('gwClose').addEventListener('click',()=>$('gwBox').classList.remove('on'));
+$('gwAddB').addEventListener('click',()=>{const w=$('gwIn').value.replace(/\s/g,'');if(!w)return;if(!canMake(w)){boing();$('gwIn').value='';$('gwIn').placeholder='한글 글자로만 넣어 주세요';return}P.myW=[w,...(P.myW||[]).filter(x=>x!==w)].slice(0,30);save();$('gwIn').value='';gwDraw();tone([659,880])});
+$('gwIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('gwAddB').click()});
+$('fLine').addEventListener('click',e=>{if(fGoal&&fMode===2)goalSay()});
+$('fRead').addEventListener('click',()=>{if(fGoal&&fMode===2&&NOTE.length<fGoal.length){goalSay();return}const t=readTxt(NOTE);tone([659]);speak(t?t:'아직 공책이 비어 있어!',null,{rate:.75})});
+$('fDel').addEventListener('click',()=>{if(!NOTE)return;NOTE=[...NOTE].slice(0,-1).join('');gMiss=0;gHint=false;tone([392]);drawNote()});
 
-let fSaving=false;$('fSave').addEventListener('click',()=>{const t=NOTE.trim();if(!t){speak('먼저 공책에 글자를 써 봐!');return}if(fSaving)return;fSaving=true;const L=notes();L.unshift({t,d:Date.now()});try{localStorage.setItem('hgHeroNote',JSON.stringify(L.slice(0,60)))}catch(e){}
+let fSaving=false;$('fSave').addEventListener('click',()=>{const t=NOTE.trim();if(!t){speak('먼저 공책에 글자를 써 봐!');return}if(fSaving)return;fSaving=true;$('fSave').classList.remove('pulse');const L=notes();L.unshift({t,d:Date.now()});try{localStorage.setItem('hgHeroNote',JSON.stringify(L.slice(0,60)))}catch(e){}
  const src=$('fLine'),bk=$('fBook'),a=src.getBoundingClientRect(),b=bk.getBoundingClientRect(),pg=document.createElement('div');pg.className='noteFly';pg.textContent=t;pg.style.fontSize=Math.min(parseFloat(getComputedStyle(src).fontSize)||40,46)+'px';document.body.appendChild(pg);
  const w=pg.offsetWidth,h=pg.offsetHeight,x0=a.left+Math.min(a.width,w)/2,y0=a.top+a.height/2,x1=b.left+b.width/2,y1=b.top+b.height/2;NOTE='';drawNote();tone([523,659,784]);
  pg.animate([{transform:`translate(${x0-w/2}px,${y0-h/2}px) scale(1)`,opacity:1},{transform:`translate(${(x0+x1)/2-w/2}px,${Math.max(h/2+6,Math.min(y0,y1)+40)-h/2}px) scale(.75) rotate(-8deg)`,opacity:1,offset:.45},{transform:`translate(${x1-w/2}px,${y1-h/2}px) scale(.12) rotate(-20deg)`,opacity:.4}],{duration:950,easing:'cubic-bezier(.45,.05,.35,1)',fill:'both'}).onfinish=()=>{pg.remove();bk.animate([{transform:'scale(1)'},{transform:'scale(1.35) rotate(-8deg)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'});tone([784,1047,1319]);fSaving=false;speak(t+'! 공책에 저장했어!')}});
@@ -1671,9 +1710,14 @@ const wrong=(btn,msg)=>{miss++;boing();if(btn){btn.classList.remove('shake');voi
 const render=()=>{miss=0;const q=QS[qi];gaugeDraw();$('askTxt').textContent=q.ask;const box=$('q');
  if(q.t==='pick'){box.innerHTML=(q.eq?`<div class="eq"><span class="c">${q.eq[0]}</span>+<span class="v">${q.eq[1]}</span>=<span>?</span></div>`:'')+`<div class="opts">${q.opts.map(o=>`<button class="let ${q.syl?'syl':'c'}" data-o="${o}"${o===q.ans?' data-ok':''}>${o}</button>`).join('')}</div>`;
   box.querySelectorAll('.let').forEach(b=>b.addEventListener('click',()=>{if(busy)return;const o=b.dataset.o;if(o===q.ans)right(q.ok||'맞았어! '+nm(o)+'!');else wrong(b,q.syl?'그건 '+J(o,'이야','야')+'. 다시!':'그건 '+J(nm(o),'이야','야')+'. 다시 찾아봐!')}))}
- if(q.t==='fuse'){box.innerHTML=`<div class="fuse"><div class="tray"><button class="blk c" id="bc">${q.c}</button><button class="blk v" id="bv">${q.v}</button></div><div><div class="mach ${q.side?'side':'stack'}" id="mach"><div class="slot c" id="sc"><span class="gh">${q.c}</span></div><div class="slot v" id="sv"><span class="gh">${q.v}</span></div><div class="out">${q.out}</div></div><p class="mlab">블록을 끌어 넣거나 눌러 봐</p></div></div>`;
-  let got=0;const place=(k)=>{const b=$('b'+k),s=$('s'+k);if(b.classList.contains('used'))return;b.classList.add('used');s.textContent=b.textContent;s.classList.add('full');tone([k==='c'?440:554]);speak(nm(b.textContent));if(++got===2){busy=true;setTimeout(()=>{fuseSfx();setTimeout(()=>{$('mach').classList.add('done');sayBig(q.out,()=>setTimeout(()=>speak(q.bat?q.c+'에 '+nm(q.v)+' 받침이 붙으면?':J(nm(q.c),'이랑','랑')+' '+J(nm(q.v),'이','가')+' 만나면?',()=>setTimeout(()=>sayBig(q.out,()=>setTimeout(()=>{busy=false;right('합체 성공!')},650),.75),380),{rate:.72}),380))},480)},450)}};
-  ['c','v'].forEach(k=>drag($('b'+k),$('s'+k),()=>place(k)))}
+ if(q.t==='fuse'){const [dc,dv]=decoys(q),cs=shuffle([q.c,...dc]),vs2=shuffle([q.v,...dv]);
+  const tb=(x,k,ok)=>`<button class="blk ${k}${q.bat&&k==='c'?' sy':''}"${ok?` id="b${k}" data-ok`:''} data-k="${k}">${x}</button>`;
+  box.innerHTML=`<div class="fuse"><div class="tray many"><div class="trow">${cs.map(x=>tb(x,'c',x===q.c)).join('')}</div><div class="trow">${vs2.map(x=>tb(x,'v',x===q.v)).join('')}</div></div><div><div class="mach ${q.side?'side':'stack'}" id="mach"><div class="slot c" id="sc"><span class="gh">${q.c}</span></div><div class="slot v" id="sv"><span class="gh">${q.v}</span></div><div class="out">${q.out}</div></div><p class="mlab">알맞은 블록을 찾아 넣어 봐</p></div></div>`;
+  let got=0;const hintOn=()=>{box.querySelectorAll('.blk[data-ok]:not(.used)').forEach(b=>b.classList.add('glow'));$('mach').classList.add('hint')};
+  const place=(b)=>{const k=b.dataset.k,s=$('s'+k);if(b.classList.contains('used')||busy)return;
+   if(b.textContent!==(k==='c'?q.c:q.v)){const want=k==='c'?q.c:q.v;wrong(b,nm(b.textContent)+'? 아니야! '+(q.bat&&k==='c'?want+'를':J(nm(want),'을','를'))+' 찾아봐!');if(miss>=2)hintOn();return}
+   b.classList.add('used');b.classList.remove('glow');box.querySelectorAll('.blk[data-k="'+k+'"]').forEach(x=>{if(x!==b)x.classList.add('off')});s.innerHTML=b.textContent;s.classList.add('full');tone([k==='c'?440:554]);speak(nm(b.textContent));if(++got===2){busy=true;setTimeout(()=>{fuseSfx();setTimeout(()=>{$('mach').classList.add('done');sayBig(q.out,()=>setTimeout(()=>speak(q.bat?q.c+'에 '+nm(q.v)+' 받침이 붙으면?':J(nm(q.c),'이랑','랑')+' '+J(nm(q.v),'이','가')+' 만나면?',()=>setTimeout(()=>sayBig(q.out,()=>setTimeout(()=>{busy=false;right('합체 성공!')},650),.75),380),{rate:.72}),380))},480)},450)}};
+  box.querySelectorAll('.blk').forEach(b=>drag(b,$('s'+b.dataset.k),()=>place(b)))}
  if(q.t==='why'){box.innerHTML=`<div class="story">${SC[q.main]}</div><div class="pics">${q.opts.map(([k,l])=>`<button class="pic" data-k="${k}"${k===q.ans?' data-ok':''}>${SC[k]}<span>${l}</span></button>`).join('')}</div>`;
   box.querySelectorAll('.pic').forEach(b=>b.addEventListener('click',()=>{if(busy)return;const o=q.opts.find(x=>x[0]===b.dataset.k);if(o[0]===q.ans)right(q.ok);else wrong(b,o[2])}))}
  if(q.t==='order'){let n=0;box.innerHTML=`<div class="slots">${q.seq.map((_,i)=>`<div class="oslot" id="os${i}">${i+1}</div>`).join('')}</div><div class="pics">${q.shuf.map(i=>`<button class="pic" data-i="${i}"${i===0?' data-ok':''}>${SC[q.seq[i][0]]}<span>${q.seq[i][1]}</span></button>`).join('')}</div>`;
@@ -1897,6 +1941,11 @@ $('bkCopy').addEventListener('click',async()=>{const t=$('bkTxt').value;let ok=f
  if(!ok){const ta=$('bkTxt');ta.readOnly=false;ta.focus();ta.select();ta.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(e){}ta.readOnly=true}
  $('bkMsg').textContent=ok?'복사됐어요! 이제 새 주소를 열고 부모님 설정 → 기록 불러오기 → 붙여넣기 하세요.':'자동 복사가 안 돼요. 아래 글자를 길게 눌러 "모두 선택 → 복사" 해 주세요.';tone(ok?[784,1047]:[440,392])});
 const bkApply=txt=>{try{const o=JSON.parse(txt.trim());if(!o||o.app!=='hangul-hero'||!o.data)throw 0;if(!confirm('지금 이 기기의 기록을 가져온 기록으로 바꿀까요?'))return;Object.keys(localStorage).filter(k=>k.startsWith('hg')).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(err){}});location.reload()}catch(err){$('bkMsg').textContent='한글 영웅 기록이 아니에요. 다시 복사해서 붙여넣어 주세요.';boing()}};
+$('appDl').addEventListener('click',async()=>{tone([523,659]);let h='';try{const r=await fetch(location.href,{cache:'no-store'});if(r.ok)h=await r.text()}catch(e){}
+ if(!/<html/i.test(h)||!/hgHero/.test(h)){speak('여기서는 앱 파일을 받을 수 없어요. 채팅에서 받아 주세요.');return}
+ let ok=false;if(DLNS){try{await DLNS.save({filename:'index.html',data:h});ok=true}catch(e){}}
+ if(!ok){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='index.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);ok=true}catch(e){}}
+ speak(ok?'앱 파일을 저장했어요. 다운로드 폴더를 확인해 주세요.':'여기서는 파일 저장이 안 돼요.')});
 $('bkIn').addEventListener('click',()=>{tone([523,659]);bkOpen('in')});$('selBk').addEventListener('click',()=>{tone([523,659]);bkOpen('in')});
 $('bkLoad').addEventListener('click',()=>bkApply($('bkTxt').value));
 $('bkPickF').addEventListener('click',()=>{$('bkFile').value='';$('bkFile').click()});
@@ -2052,5 +2101,46 @@ hot?hot.ready(start):start(hot?.data??{});
 .vpSel select{font:inherit;font-size:16px;padding:6px 8px;border:3px solid var(--ink);border-radius:12px;background:#fff;flex:1;max-width:62%}
 .vpNote{margin:0;font-size:15px;color:#6A6A7E;text-align:center}.vpNote:empty{display:none}
 .vpCard .hqOk{background:var(--red);color:#fff;min-height:56px;font-size:22px;padding:2px 30px}.vpCard .hqBtns .vb{min-height:50px;font-size:18px}</style>
+<style>.tray.many{flex-direction:column;gap:clamp(8px,1.4dvh,14px)}.trow{display:flex;gap:clamp(8px,1.6vw,14px);justify-content:center}
+.tray.many .blk{width:clamp(62px,min(10.5vw,12.5dvh),112px);font-size:clamp(40px,min(6.6vw,8dvh),72px);border-radius:18px}.tray.many .blk.sy{font-size:clamp(34px,min(5.6vw,7dvh),62px)}
+.tray.many .blk.off{opacity:.25;pointer-events:none}
+.mach .slot .gh{opacity:0;transition:opacity .4s}.mach.hint .slot .gh{opacity:.22}</style>
+<style>.fGoal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:64px;height:calc(var(--lh,60px) + 8px);padding:2px 8px;background:#fff;border:4px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);font:inherit;cursor:pointer;color:var(--ink)}
+#fac.free .fGoal{--lh:clamp(54px,min(7.4vw,9.6dvh),86px)}.fGoal .fgI{font-size:clamp(24px,3.4dvh,34px);line-height:1}.fGoal .fgW{font-size:13px;white-space:nowrap}
+.fGoal.on{background:#FFF3C4}.fGoal.glow{background:#FFF3C4}
+#fac:not(.free) .fGoal{display:none}
+.fLine.goal{cursor:pointer;display:flex;align-items:center;gap:.08em}
+.fLine.goal .gDone{white-space:nowrap}
+.fLine .gb{flex:none;display:inline-grid;place-items:center;width:.95em;height:.95em;border:3px dashed #B9B2A0;border-radius:10px;margin:0 .04em;line-height:1}
+.fLine .gb i{font-style:normal;opacity:0;color:#9A93A8}.fLine .gb.show i{opacity:.35}
+.fLine .gb.nx{border-color:var(--red);border-style:solid;animation:pulse 2s ease-in-out infinite}
+.fLine .gOk{font-size:.7em;margin-left:.2em;animation:pop .5s}
+.fSaveBtn.pulse{animation:pulse 1.4s ease-in-out infinite}
+.gwCard{box-sizing:border-box;width:min(94vw,760px);max-height:92dvh;gap:10px;padding:18px 20px}
+.gwHead{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;flex-wrap:wrap}
+.gwBody{width:100%;overflow:auto;flex:1 1 auto;min-height:0;padding:4px 6px 10px}
+.gwT{font-size:17px;color:#4A4A5E;margin:8px 0 6px}
+.gwG{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.gwC{position:relative;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;color:var(--ink)}
+.gwC b{font-size:22px;font-weight:400}.gwP{font-size:34px;line-height:1.1;height:40px;display:grid;place-items:center}.gwP svg{width:44px;height:44px}
+.gwC.done{background:#FFF8D6}.gwS{position:absolute;top:2px;right:6px;font-style:normal;font-size:16px}
+.gwX{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);font-size:14px;display:grid;place-items:center}
+.gwAdd{display:flex;gap:8px;width:100%}.gwAdd input{flex:1;min-width:0;font:inherit;font-size:18px;padding:6px 12px;border:3px solid var(--ink);border-radius:12px}
+.gwCard .vb{min-height:48px;font-size:18px;padding:2px 16px}</style>
+<style>@media(max-width:520px){#fac.free .fNote{flex-wrap:wrap}#fac.free .fLine{flex:1 1 calc(100% - 100px)}#fac.free .fNB{width:100%;margin-left:0;justify-content:center}}</style>
+<style>.fOutW{position:relative;display:inline-block}
+
+.fHear svg{width:28px;height:28px}
+
+.fOut.hear{animation:big 1.1s ease-in-out}</style>
+<style>.fMach{position:relative}
+.fClr svg{width:22px;height:22px}</style>
+<style>.fMRow{display:flex;align-items:center;justify-content:center;gap:12px}
+.fMB{display:flex;flex-direction:column;gap:10px;flex:none}
+.fMB button{width:52px;height:52px;border-radius:50%;border:4px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:0;display:grid;place-items:center;cursor:pointer;visibility:hidden}
+.fMB .fHear{background:var(--yel)}.fMB .fHear svg{width:28px;height:28px}.fMB .fClr{background:var(--red)}.fMB .fClr svg{width:22px;height:22px}
+#fac.free.hascur .fMB .fHear{visibility:visible;animation:pop .35s}#fac.hasany .fMB .fClr{visibility:visible;animation:pop .3s}
+#fac:not(.free) .fMB .fHear{display:none}</style>
+<style>#fac .fGoal{display:none!important}</style>
 </body>
 </html>
