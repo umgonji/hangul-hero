@@ -1467,7 +1467,7 @@ const facTry=(onlyB)=>{if(!fc||!fv)return;const tk=++fTok;fBusy=fMode===1;machGo
   const sayB=(done)=>speak(base+' 더하기 '+J(NAME[fb],'은','는')+',',()=>setTimeout(()=>big(y,done),380),{rate:.8});
   const say=(after,done)=>sayBase(after?(d=>speak(after,d)):null,done);
   if(fMode===2){o.className='fOut ok';document.querySelectorAll('#fac .buddy').forEach(b=>{b.classList.remove('cheer');void b.offsetWidth;b.classList.add('cheer')});P.fac=(P.fac||0)+1;save();const end=()=>{fBusy=false;if(tk===fTok)goalCheck()};
-   if(fBtOn&&fb){onlyB?sayB(end):sayBase(sayB,end)}else sayBase(null,end);setTimeout(()=>{fBusy=false},4500);return}
+   if(fb){onlyB?sayB(end):sayBase(sayB,end)}else sayBase(null,end);setTimeout(()=>{fBusy=false},4500);return}
   if(y===fTgt){o.className='fOut ok';yay();P.fac=(P.fac||0)+1;save();
    $('fNext').textContent='다음 글자 ▶';$('fNext').dataset.w='';const tk2=fTok;
    say('',()=>{heroPop('최고야!',2300,{center:1});heroCheer($('fOut'),1300);setTimeout(()=>{if(tk2===fTok&&fMode===1)$('fNext').classList.add('on')},2500)})}
