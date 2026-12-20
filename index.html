@@ -1003,6 +1003,9 @@ const build2=m=>{const T=tgtOf(m),made=P.made[m.c]||[],W=m.wins,ti=Math.max(0,W.
   Object.assign({t:'order'},st.order,{shuf:shufNot(3)})]};
 const LOOKC={'ㄱ':'ㅋ','ㄴ':'ㄷ','ㄷ':'ㅌ','ㄹ':'ㄷ','ㅁ':'ㅂ','ㅂ':'ㅍ','ㅅ':'ㅈ','ㅇ':'ㅎ','ㅈ':'ㅊ','ㅊ':'ㅈ','ㅋ':'ㄱ','ㅌ':'ㄷ','ㅍ':'ㅂ','ㅎ':'ㅇ','ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
 const LOOKV={'ㅏ':'ㅓ','ㅓ':'ㅏ','ㅑ':'ㅕ','ㅕ':'ㅑ','ㅗ':'ㅜ','ㅜ':'ㅗ','ㅛ':'ㅠ','ㅠ':'ㅛ','ㅡ':'ㅣ','ㅣ':'ㅡ','ㅐ':'ㅔ','ㅔ':'ㅐ','ㅚ':'ㅟ','ㅟ':'ㅚ','ㅘ':'ㅝ','ㅝ':'ㅘ','ㅢ':'ㅟ'};
+const decoyPool=(q,k)=>{const BC=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ'],XV=['ㅐ','ㅔ','ㅚ','ㅟ','ㅘ','ㅝ','ㅢ'],DC=['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'];
+ if(q.bat)return k==='c'?BC.map(c=>syl(c,'ㅏ')):['ㄱ','ㄴ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ'];
+ return k==='c'?BC.concat(['ㅋ','ㅌ','ㅍ','ㅊ'],DC.includes(q.c)?DC:[]):(XV.includes(q.v)?XV:ALLV)};
 const decoys=q=>{const two=(x,look,pool)=>{const o=[];if(look&&look!==x)o.push(look);const r=shuffle(pool.filter(y=>y!==x&&!o.includes(y)));while(o.length<2&&r.length)o.push(r.shift());return o};
  const BC=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ'],XV=['ㅐ','ㅔ','ㅚ','ㅟ','ㅘ','ㅝ','ㅢ'];
  if(q.bat){const [c0]=splitSyl(q.c);return [two(q.c,syl(LOOKC[c0]||'ㄴ','ㅏ'),BC.map(c=>syl(c,'ㅏ'))),two(q.v,LOOKC[q.v],['ㄱ','ㄴ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ'])]}
@@ -1722,8 +1725,11 @@ const render=()=>{miss=0;const q=QS[qi];gaugeDraw();$('askTxt').textContent=q.as
   const tb=(x,k,ok)=>`<button class="blk ${k}${q.bat&&k==='c'?' sy':''}"${ok?` id="b${k}" data-ok`:''} data-k="${k}">${x}</button>`;
   box.innerHTML=`<div class="fuse"><div class="tray many"><div class="trow">${cs.map(x=>tb(x,'c',x===q.c)).join('')}</div><div class="trow">${vs2.map(x=>tb(x,'v',x===q.v)).join('')}</div></div><div><div class="mach ${q.side?'side':'stack'}" id="mach"><div class="slot c" id="sc"><span class="gh">${q.c}</span></div><div class="slot v" id="sv"><span class="gh">${q.v}</span></div><div class="out">${q.out}</div></div><p class="mlab">알맞은 블록을 찾아 넣어 봐</p></div></div>`;
   let got=0;const hintOn=()=>{box.querySelectorAll('.blk[data-ok]:not(.used)').forEach(b=>b.classList.add('glow'));$('mach').classList.add('hint')};
+  const reroll=k=>{const row=box.querySelectorAll('.trow')[k==='c'?0:1];if(!row||row.querySelector('.used'))return;const ans=k==='c'?q.c:q.v,cur=[...row.children].map(t=>t.textContent);
+   const nw=shuffle(decoyPool(q,k).filter(x=>x!==ans&&!cur.includes(x))).slice(0,2);if(nw.length<2)return;
+   row.innerHTML=shuffle([ans,...nw]).map(x=>tb(x,k,x===ans)).join('');row.querySelectorAll('.blk').forEach(b=>{b.classList.add('rr');drag(b,$('s'+k),()=>place(b))});if(miss>=2)hintOn();tone([660,880])};
   const place=(b)=>{const k=b.dataset.k,s=$('s'+k);if(b.classList.contains('used')||busy)return;
-   if(b.textContent!==(k==='c'?q.c:q.v)){const want=k==='c'?q.c:q.v;wrong(b,nm(b.textContent)+'? 아니야! '+(q.bat&&k==='c'?want+'를':J(nm(want),'을','를'))+' 찾아봐!');if(miss>=2)hintOn();return}
+   if(b.textContent!==(k==='c'?q.c:q.v)){const want=k==='c'?q.c:q.v;wrong(b,nm(b.textContent)+'? 아니야! '+(q.bat&&k==='c'?want+'를':J(nm(want),'을','를'))+' 찾아봐!');if(miss>=2)hintOn();setTimeout(()=>reroll(k),750);return}
    b.classList.add('used');b.classList.remove('glow');box.querySelectorAll('.blk[data-k="'+k+'"]').forEach(x=>{if(x!==b)x.classList.add('off')});s.innerHTML=b.textContent;s.classList.add('full');tone([k==='c'?440:554]);speak(nm(b.textContent));if(++got===2){busy=true;setTimeout(()=>{fuseSfx();setTimeout(()=>{$('mach').classList.add('done');sayBig(q.out,()=>setTimeout(()=>speak(q.bat?q.c+'에 '+nm(q.v)+' 받침이 붙으면?':J(nm(q.c),'이랑','랑')+' '+J(nm(q.v),'이','가')+' 만나면?',()=>setTimeout(()=>sayBig(q.out,()=>setTimeout(()=>{busy=false;right('합체 성공!')},650),.75),380),{rate:.72}),380))},480)},450)}};
   box.querySelectorAll('.blk').forEach(b=>drag(b,$('s'+b.dataset.k),()=>place(b)))}
  if(q.t==='why'){box.innerHTML=`<div class="story">${SC[q.main]}</div><div class="pics">${q.opts.map(([k,l])=>`<button class="pic" data-k="${k}"${k===q.ans?' data-ok':''}>${SC[k]}<span>${l}</span></button>`).join('')}</div>`;
@@ -1888,8 +1894,8 @@ window.__vSay=vSay;
   if(closeTop())done=true;
   else{const cur=document.querySelector('.screen.on'),id=cur&&cur.id;
    if(id&&id!=='home'&&id!=='sel'){const vb=[...cur.querySelectorAll('.vback')].find(x=>x.offsetParent!==null);if(vb)vb.click();else{const h=$('homeBtn');if(h&&h.offsetParent!==null)h.click();else if(typeof show==='function')show('home')}done=true}}
- }catch(e){}if(done)arm()});
- addEventListener('click',arm,{capture:true,once:true});addEventListener('touchstart',arm,{capture:true,once:true,passive:true});arm()})();
+ }catch(e){}});
+ addEventListener('pointerdown',arm,{capture:true,passive:true});addEventListener('keydown',arm,{capture:true})})();
 let vcK=null;
 const drawVc=()=>{const L=VCL[faceK];$('vcBox').innerHTML=`<b class="vcT">${faceK==='h'?'용사':'악당'} 목소리 넣기 <small>비어 있으면 기계 목소리가 나와요</small></b>`+L.map(([k,lab,ex])=>{const has=!!vcGet(k);return `<div class="vcRow"><span class="vcL">${lab}<small>"${ex}"</small></span><button class="vb vcRec${has?'':' empty'}" data-vrec="${k}">${has?'다시 녹음':'녹음하기'}</button><button class="vb vcPlay" data-vplay="${k}" ${has?'':'disabled'}>듣기</button>${has?`<button class="link" data-vdel="${k}">지우기</button>`:''}</div>`}).join('')};
 $('vcBox').addEventListener('click',e=>{const r=e.target.closest('[data-vrec]'),pl=e.target.closest('[data-vplay]'),d=e.target.closest('[data-vdel]');
@@ -2165,5 +2171,6 @@ hot?hot.ready(start):start(hot?.data??{});
 #fac.free.hascur .fMB .fHear{visibility:visible;animation:pop .35s}#fac.hasany .fMB .fClr{visibility:visible;animation:pop .3s}
 #fac:not(.free) .fMB .fHear{display:none}</style>
 <style>#fac .fGoal{display:none!important}</style>
+<style>.tray.many .blk.rr{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}</style>
 </body>
 </html>
