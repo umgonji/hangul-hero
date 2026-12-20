@@ -1877,7 +1877,16 @@ const hot=window.claude?.hot;
 if(hot)hot.snapshot(()=>({P,pickH}));
 // ===== 내 목소리 (사진 용사·악당) =====
 const VCL={h:[['h1','출동할 때','출동!'],['h7','출동할 때 (다른 말)','가자, 출발!'],['h2','필살기 쓸 때','필살 빔!'],['h9','필살기 쓸 때 (다른 말)','받아라!'],['h3','칭찬할 때','최고야!'],['h5','칭찬할 때 (다른 말)','좋았어!'],['h6','해냈을 때','내가 해냈다!'],['h4','구하러 갈 때','내가 구해 줄게!'],['h8','악당 만났을 때','악당아, 기다려!'],['h10','글자 구했을 때','글자를 구했어!'],['h11','헤어질 때','빠이빠이! 내일 또 만나!']],v:[['v1','나타날 때','글자는 내 거야, 냠냠!'],['v2','틀렸을 때 놀리기','메롱~'],['v3','공격받을 때','아야야!'],['v4','질 때','으악, 졌다!'],['v5','질 때 (다른 말)','다음엔 꼭 이길 거야!'],['v6','맞혔을 때','어? 맞혔잖아?!'],['v7','맞혔을 때 (다른 말)','으으, 분하다!'],['v8','글자 뺏길 때','내 글자 돌려줘~']]};
-const vcGet=k=>{try{return localStorage.getItem('hgVoice_'+k)}catch(e){return null}};
+// 목소리는 용량이 큰 IndexedDB에 저장 (localStorage 5MB 한도 회피)
+const VC={};let vdb=null;
+const vdbPut=(k,v)=>new Promise(res=>{if(!vdb)return res(false);try{const tx=vdb.transaction('kv','readwrite'),st=tx.objectStore('kv');if(v==null)st.delete(k);else st.put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}});
+const vdbReady=new Promise(res=>{try{const r=indexedDB.open('hgHeroDB',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}).then(db=>new Promise(res=>{vdb=db;if(!db)return res();try{const rq=db.transaction('kv','readonly').objectStore('kv').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){VC[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()}catch(e){res()}})).then(async()=>{if(!vdb)return;
+ const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('hgVoice_'))ks.push(k)}}catch(e){}
+ for(const k of ks){const kk=k.slice(8),v=localStorage.getItem(k);if(VC[kk]==null){if(await vdbPut(kk,v)){VC[kk]=v;localStorage.removeItem(k)}}else localStorage.removeItem(k)}
+ try{typeof drawVc==='function'&&$('faceEd').classList.contains('on')&&drawVc()}catch(e){}});
+const vcGet=k=>{if(VC[k]!==undefined)return VC[k];try{return localStorage.getItem('hgVoice_'+k)}catch(e){return null}};
+const vcPut=async(k,v)=>{await vdbReady;if(await vdbPut(k,v)){VC[k]=v;try{localStorage.removeItem('hgVoice_'+k)}catch(e){}return true}try{localStorage.setItem('hgVoice_'+k,v);VC[k]=v;return true}catch(e){return false}};
+const vcDel=async k=>{VC[k]=null;try{localStorage.removeItem('hgVoice_'+k)}catch(e){}await vdbReady;await vdbPut(k,null)};
 const vcOn=k=>(k[0]==='h'?P.hero==='me':P.vil==='face')&&!!vcGet(k);
 let vcAud=null;const playClip=(k,done)=>{const u=vcGet(k);if(!u){done&&done();return false}try{if(vcAud){vcAud.pause()}try{speechSynthesis.cancel()}catch(e){}vcAud=new Audio(u);let f=0;const fin=()=>{if(!f){f=1;done&&done()}};vcAud.onended=fin;vcAud.onerror=fin;vcAud.play().catch(fin);setTimeout(fin,8000)}catch(e){done&&done()}return true};
 const SGRP={h1:'go',h2:'beam',h3:'praise',h4:'save'};const sayOr=(k,txt,done,o)=>{const kk=SGRP[k]?vPick(SGRP[k]):(vcOn(k)?k:null);if(kk)playClip(kk,done);else speak(txt,done,o)};
@@ -1900,28 +1909,28 @@ window.__vSay=vSay;
 let vcK=null;
 const drawVc=()=>{const L=VCL[faceK];$('vcBox').innerHTML=`<b class="vcT">${faceK==='h'?'용사':'악당'} 목소리 넣기 <small>비어 있으면 기계 목소리가 나와요</small></b>`+L.map(([k,lab,ex])=>{const has=!!vcGet(k);return `<div class="vcRow"><span class="vcL">${lab}<small>"${ex}"</small></span><button class="vb vcRec${has?'':' empty'}" data-vrec="${k}">${has?'다시 녹음':'녹음하기'}</button><button class="vb vcPlay" data-vplay="${k}" ${has?'':'disabled'}>듣기</button>${has?`<button class="link" data-vdel="${k}">지우기</button>`:''}</div>`}).join('')};
 $('vcBox').addEventListener('click',e=>{const r=e.target.closest('[data-vrec]'),pl=e.target.closest('[data-vplay]'),d=e.target.closest('[data-vdel]');
- if(r){vcK=r.dataset.vrec;openRec();return}if(pl){playClip(pl.dataset.vplay);return}if(d){try{localStorage.removeItem('hgVoice_'+d.dataset.vdel)}catch(e){}drawVc();tone([659,523])}});
-$('voiceFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f||!vcK)return;if(f.size>900000){speak('녹음이 너무 길어요. 짧게 다시 해 주세요!');return}const r=new FileReader();r.onload=()=>{try{localStorage.setItem('hgVoice_'+vcK,r.result)}catch(err){speak('저장할 공간이 부족해요');return}drawVc();tone([523,784]);playClip(vcK)};r.readAsDataURL(f)});
+ if(r){vcK=r.dataset.vrec;openRec();return}if(pl){playClip(pl.dataset.vplay);return}if(d){vcDel(d.dataset.vdel).then(drawVc);tone([659,523])}});
+$('voiceFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f||!vcK)return;if(f.size>900000){speak('녹음이 너무 길어요. 짧게 다시 해 주세요!');return}const r=new FileReader();r.onload=async()=>{const k=vcK;if(!await vcPut(k,r.result)){speak('저장할 공간이 부족해요');return}drawVc();tone([523,784]);playClip(k)};r.readAsDataURL(f)});
 // 앱 안에서 녹음 (안 되면 폰 녹음기)
 let vcStream=null,vcMR=null,vcChunks=[],vcBlobUrl=null,vcData=null,vcTimer=0,vcRaf=0;
 const vcLabel=k=>{for(const t of ['h','v'])for(const x of VCL[t])if(x[0]===k)return [t,x];return ['h',['','','']]};
 const vcState=st=>{$('vcB1').style.display=st==='ready'?'':'none';$('vcB2').style.display=st==='rec'?'':'none';$('vcB3').style.display=st==='done'?'':'none';$('vcRec').classList.toggle('recording',st==='rec')};
 const openRec=()=>{const [t,x]=vcLabel(vcK);$('vcWho').textContent=(t==='h'?'용사 목소리':'악당 목소리')+' · '+x[1];$('vcSay').textContent=x[2];$('vcHint').textContent='이렇게 말해 주세요';vcData=null;vcState('ready');$('vcLvl').style.width='0%';
  $('vcExt').style.display='';$('vcRec').classList.add('on');try{speechSynthesis.cancel()}catch(e){}};
-const vcStopAll=()=>{clearTimeout(vcTimer);cancelAnimationFrame(vcRaf);try{vcMR&&vcMR.state!=='inactive'&&vcMR.stop()}catch(e){}if(vcStream){vcStream.getTracks().forEach(t=>t.stop());vcStream=null}};
+let vcAC=null;const vcACClose=()=>{try{vcAC&&vcAC.close()}catch(e){}vcAC=null};const vcStopAll=()=>{clearTimeout(vcTimer);cancelAnimationFrame(vcRaf);vcACClose();try{vcMR&&vcMR.state!=='inactive'&&vcMR.stop()}catch(e){}if(vcStream){vcStream.getTracks().forEach(t=>t.stop());vcStream=null}};
 const vcFail=()=>{$('vcHint').textContent='여기서는 마이크를 쓸 수 없어요. 아래 "폰 녹음기로 녹음하기"를 눌러 주세요.';vcState('ready');$('vcStart').style.display='none'};
 $('vcStart').addEventListener('click',async()=>{$('vcStart').style.display='';if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){vcFail();return}
  try{vcStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){vcFail();return}
- vcChunks=[];try{vcMR=new MediaRecorder(vcStream)}catch(e){vcStopAll();vcFail();return}
+ vcChunks=[];try{try{vcMR=new MediaRecorder(vcStream,{audioBitsPerSecond:48000})}catch(_){vcMR=new MediaRecorder(vcStream)}}catch(e){vcStopAll();vcFail();return}
  vcMR.ondataavailable=e=>{if(e.data&&e.data.size)vcChunks.push(e.data)};
- vcMR.onstop=()=>{const b=new Blob(vcChunks,{type:vcMR.mimeType||'audio/webm'});if(vcStream){vcStream.getTracks().forEach(t=>t.stop());vcStream=null}const r=new FileReader();r.onload=()=>{vcData=r.result;$('vcHint').textContent='잘 녹음됐는지 들어 보세요!';vcState('done');new Audio(vcData).play().catch(()=>{})};r.readAsDataURL(b)};
+ vcMR.onstop=()=>{cancelAnimationFrame(vcRaf);vcACClose();const b=new Blob(vcChunks,{type:vcMR.mimeType||'audio/webm'});if(vcStream){vcStream.getTracks().forEach(t=>t.stop());vcStream=null}const r=new FileReader();r.onload=()=>{vcData=r.result;$('vcHint').textContent='잘 녹음됐는지 들어 보세요!';vcState('done');setTimeout(()=>{new Audio(vcData).play().catch(()=>{})},350)};r.readAsDataURL(b)};
  // 소리 크기 막대
- try{const x=new (window.AudioContext||window.webkitAudioContext)(),an=x.createAnalyser();x.createMediaStreamSource(vcStream).connect(an);an.fftSize=256;const d=new Uint8Array(an.fftSize);const lv=()=>{an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));$('vcLvl').style.width=Math.min(100,m*1.6)+'%';vcRaf=requestAnimationFrame(lv)};lv()}catch(e){}
+ try{vcACClose();const x=vcAC=new (window.AudioContext||window.webkitAudioContext)(),an=x.createAnalyser();x.createMediaStreamSource(vcStream).connect(an);an.fftSize=256;const d=new Uint8Array(an.fftSize);const lv=()=>{an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));$('vcLvl').style.width=Math.min(100,m*1.6)+'%';vcRaf=requestAnimationFrame(lv)};lv()}catch(e){}
  vcMR.start();vcState('rec');$('vcHint').textContent='지금 말해요! (4초 뒤에 저절로 멈춰요)';vcTimer=setTimeout(()=>{if(vcMR&&vcMR.state==='recording'){cancelAnimationFrame(vcRaf);vcMR.stop()}},4000)});
 $('vcStop').addEventListener('click',()=>{clearTimeout(vcTimer);cancelAnimationFrame(vcRaf);if(vcMR&&vcMR.state==='recording')vcMR.stop()});
 $('vcHear').addEventListener('click',()=>{if(vcData)new Audio(vcData).play().catch(()=>{})});
 $('vcAgain').addEventListener('click',()=>{vcData=null;$('vcHint').textContent='이렇게 말해 주세요';$('vcLvl').style.width='0%';vcState('ready')});
-$('vcSave').addEventListener('click',()=>{if(!vcData)return;try{localStorage.setItem('hgVoice_'+vcK,vcData)}catch(e){$('vcHint').textContent='저장할 공간이 부족해요';return}vcStopAll();$('vcRec').classList.remove('on');drawVc();tone([523,784])});
+$('vcSave').addEventListener('click',async()=>{if(!vcData)return;const k=vcK,dt=vcData;if(!await vcPut(k,dt)||vcGet(k)!==dt){$('vcHint').textContent='저장이 안 됐어요. 저장 공간이 부족할 수 있어요.';boing();return}vcStopAll();$('vcRec').classList.remove('on');drawVc();tone([523,784])});
 $('vcX').addEventListener('click',()=>{vcStopAll();$('vcRec').classList.remove('on')});
 $('vcExt').addEventListener('click',()=>{vcStopAll();$('vcRec').classList.remove('on');$('voiceFile').value='';$('voiceFile').click()});
 // ===== 얼굴 사진 영웅·악당 =====
@@ -1956,7 +1965,7 @@ $('faceOk').addEventListener('click',()=>{if(!faceImg)return;const c=$('faceCv')
  try{localStorage.setItem(faceK==='h'?'hgFaceH':'hgFaceV',u)}catch(e){speak('사진을 저장할 공간이 부족해요');return}try{localStorage.setItem(faceK==='h'?'hgFaceHraw':'hgFaceVraw',JSON.stringify({src:faceImg.src,z:fz,x:fx,y:fy}))}catch(e){}FACE[faceK]=u;if(faceK==='h'){P.hero='me';pickH='me'}else{P.vil='face';pickV='face'}buildFaces();save();$('faceEd').classList.remove('on');tone([523,659,784,1047]);refreshPick();if(faceK==='h')sayOr('h1',callName()+' 출동 준비 완료!');else sayOr('v1','깜짝 변신 악당이 나타났어!')});
 // ===== 기록 내보내기 / 불러오기 (다른 주소·기기로 옮기기) =====
 let DLNS=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(n=>{DLNS=n}).catch(()=>{})}catch(e){}
-const bkData=()=>{const o={app:'hangul-hero',at:new Date().toISOString(),data:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('hg'))o.data[k]=localStorage.getItem(k)}return JSON.stringify(o)};
+const bkData=()=>{const o={app:'hangul-hero',at:new Date().toISOString(),data:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('hg'))o.data[k]=localStorage.getItem(k)}Object.keys(VC).forEach(k=>{if(VC[k])o.data['hgVoice_'+k]=VC[k]});return JSON.stringify(o)};
 const bkName=()=>{const d=new Date();return `한글영웅-기록-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`};
 const bkSaveFile=async txt=>{const name=bkName();if(DLNS){try{await DLNS.save({filename:name,data:txt});return true}catch(err){}}
  try{const file=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){}
@@ -1970,7 +1979,7 @@ $('bkSave').addEventListener('click',async()=>{const ok=await bkSaveFile($('bkTx
 $('bkCopy').addEventListener('click',async()=>{const t=$('bkTxt').value;let ok=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
  if(!ok){const ta=$('bkTxt');ta.readOnly=false;ta.focus();ta.select();ta.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(e){}ta.readOnly=true}
  $('bkMsg').textContent=ok?'복사됐어요! 이제 새 주소를 열고 부모님 설정 → 기록 불러오기 → 붙여넣기 하세요.':'자동 복사가 안 돼요. 아래 글자를 길게 눌러 "모두 선택 → 복사" 해 주세요.';tone(ok?[784,1047]:[440,392])});
-const bkApply=txt=>{try{const o=JSON.parse(txt.trim());if(!o||o.app!=='hangul-hero'||!o.data)throw 0;if(!confirm('지금 이 기기의 기록을 가져온 기록으로 바꿀까요?'))return;Object.keys(localStorage).filter(k=>k.startsWith('hg')).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(err){}});location.reload()}catch(err){$('bkMsg').textContent='한글 영웅 기록이 아니에요. 다시 복사해서 붙여넣어 주세요.';boing()}};
+const bkApply=txt=>{try{const o=JSON.parse(txt.trim());if(!o||o.app!=='hangul-hero'||!o.data)throw 0;if(!confirm('지금 이 기기의 기록을 가져온 기록으로 바꿀까요?'))return;Object.keys(localStorage).filter(k=>k.startsWith('hg')).forEach(k=>localStorage.removeItem(k));(async()=>{for(const k of Object.keys(VC))await vcDel(k);for(const [k,v] of Object.entries(o.data)){if(k.startsWith('hgVoice_'))await vcPut(k.slice(8),v);else try{localStorage.setItem(k,v)}catch(err){}}location.reload()})()}catch(err){$('bkMsg').textContent='한글 영웅 기록이 아니에요. 다시 복사해서 붙여넣어 주세요.';boing()}};
 $('appDl').addEventListener('click',async()=>{tone([523,659]);let h='';try{const r=await fetch(location.href,{cache:'no-store'});if(r.ok)h=await r.text()}catch(e){}
  if(!/<html/i.test(h)||!/hgHero/.test(h)){speak('여기서는 앱 파일을 받을 수 없어요. 채팅에서 받아 주세요.');return}
  let ok=false;if(DLNS){try{await DLNS.save({filename:'index.html',data:h});ok=true}catch(e){}}
