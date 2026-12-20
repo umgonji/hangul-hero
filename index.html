@@ -1887,8 +1887,9 @@ const vSay=(g,done)=>{const k=vPick(g);if(!k)return false;playClip(k,done);retur
 const vSayIdle=(g,maxWait)=>{if(!vPick(g))return false;vLast='';const t0=Date.now();const tick=()=>{let busyS=false;try{busyS=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}if(vcAud&&!vcAud.paused&&!vcAud.ended)busyS=true;if(!busyS){vSay(g);return}if(Date.now()-t0<(maxWait||2500))setTimeout(tick,150)};setTimeout(tick,200);return true};
 window.__vSay=vSay;
 // 뒤로 가기(안드로이드 뒤로 버튼): 창 닫기 → 이전 화면 → 홈 순서, 홈에서만 앱 나가기
-(()=>{const arm=()=>{try{if(!(history.state&&history.state.hgG))history.pushState({hgG:1},'')}catch(e){}};
- const closeTop=()=>{const open=[...document.querySelectorAll('.wdAsk.on')];if(!open.length)return false;const el=open[open.length-1];
+(()=>{const TOK=Date.now()+Math.random();try{if(history.state&&history.state.hgG)history.replaceState(null,'')}catch(e){}
+ const arm=()=>{try{if(!(history.state&&history.state.hgG===TOK))history.pushState({hgG:TOK},'')}catch(e){}};
+ const closeTop=()=>{const open=[...document.querySelectorAll('.wdAsk.on')];if(!open.length)return false;let el=open[0],zt=-1;open.forEach(o=>{const z=+getComputedStyle(o).zIndex||0;if(z>=zt){zt=z;el=o}});
   const b=[...el.querySelectorAll('button')].find(x=>x.offsetParent!==null&&/^(닫기|취소|✕|×|그만)$/.test(x.textContent.trim()));if(b)b.click();else el.classList.remove('on');return true};
  addEventListener('popstate',()=>{let done=false;try{
   if(closeTop())done=true;
