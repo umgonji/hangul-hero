@@ -1895,7 +1895,7 @@ window.__vSay=vSay;
   else{const cur=document.querySelector('.screen.on'),id=cur&&cur.id;
    if(id&&id!=='home'&&id!=='sel'){const vb=[...cur.querySelectorAll('.vback')].find(x=>x.offsetParent!==null);if(vb)vb.click();else{const h=$('homeBtn');if(h&&h.offsetParent!==null)h.click();else if(typeof show==='function')show('home')}done=true}}
  }catch(e){}});
- addEventListener('pointerdown',arm,{capture:true,passive:true});addEventListener('keydown',arm,{capture:true})})();
+ ['pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,arm,{capture:true,passive:true}))})();
 let vcK=null;
 const drawVc=()=>{const L=VCL[faceK];$('vcBox').innerHTML=`<b class="vcT">${faceK==='h'?'용사':'악당'} 목소리 넣기 <small>비어 있으면 기계 목소리가 나와요</small></b>`+L.map(([k,lab,ex])=>{const has=!!vcGet(k);return `<div class="vcRow"><span class="vcL">${lab}<small>"${ex}"</small></span><button class="vb vcRec${has?'':' empty'}" data-vrec="${k}">${has?'다시 녹음':'녹음하기'}</button><button class="vb vcPlay" data-vplay="${k}" ${has?'':'disabled'}>듣기</button>${has?`<button class="link" data-vdel="${k}">지우기</button>`:''}</div>`}).join('')};
 $('vcBox').addEventListener('click',e=>{const r=e.target.closest('[data-vrec]'),pl=e.target.closest('[data-vplay]'),d=e.target.closest('[data-vdel]');
