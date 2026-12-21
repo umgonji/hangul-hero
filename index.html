@@ -2074,7 +2074,7 @@ const wqChoose=()=>{cardIntroStop('wq');$('wordq').classList.add('choosing');$('
  $('wqYard').innerHTML=`<div class="wqScene"><div class="wqSea"><i></i><i></i><i></i></div>${wqFloe(1)}${wqFloe(2)}${wqFloe(3)}<span class="wqFlag">${pg.lv>3?'🏆':'🏁'}</span><span class="wqHero" id="wqHero">${hv?hv.svg:''}</span></div><div class="wqFoot">${pg.lv>3?'<b class="wqGold">🏆 금별 완성!</b>':''}<button class="lcGo" id="wqGo" data-l="${sel}" style="--sc:#2BB673"><span class="lcGoS">${lcStars(sel,'#FFD23F')}</span>구출 출동!</button></div>`;
  requestAnimationFrame(()=>wqHeroAt($('wqHero'),sel,false));$('wqSay').textContent='얼음을 골라서 구출 출동을 눌러 봐!'};
 const openWQ=()=>{drawBuddies();show('wordq');wqChoose();speak('낱말 구출! 얼음을 골라서 구출 출동을 눌러 봐!')};
-$('wqYard').addEventListener('click',e=>{const g=e.target.closest('#wqGo');if(g){if($('wqYard').classList.contains('picked'))return;tone([523,659,784]);P.wqSel=+g.dataset.l;save();hush();$('wqYard').classList.add('picked');chooSfx();const h=$('wqHero');h&&h.classList.add('go');setTimeout(()=>{$('wqYard').classList.remove('picked');wqGo(+g.dataset.l)},850);return}
+$('wqYard').addEventListener('click',e=>{const g=e.target.closest('#wqGo');if(g){if($('wqYard').classList.contains('picked'))return;tone([523,659,784]);P.wqSel=+g.dataset.l;save();hush();$('wqYard').classList.add('picked');chooSfx();const h=$('wqHero');h&&h.classList.add('takeoff');setTimeout(()=>{$('wqYard').classList.remove('picked');wqGo(+g.dataset.l)},850);return}
  const b=e.target.closest('.wqFloe');if(!b)return;const l=+b.dataset.l;if(b.classList.contains('lk')){boing();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');speak('앞 얼음을 다 건너면 열려!');return}if(b.classList.contains('on'))return;P.wqSel=l;save();tone([659,784,988]);document.querySelectorAll('#wqYard .wqFloe').forEach(x=>x.classList.toggle('on',+x.dataset.l===l));wqHeroAt($('wqHero'),l,true);$('wqGo').dataset.l=l;$('wqGo').querySelector('.lcGoS').innerHTML=lcStars(l,'#FFD23F');speak(WQ_NM[l]+'! '+WQ_DESC[l])});
 $('wqBook').addEventListener('click',()=>{tone([523,659]);openWords()});
 $('wqBack').addEventListener('click',()=>{tone([523,659]);if($('wordq').classList.contains('choosing'))goHome();else{wqChoose();speak('어떤 불로 갈까?')}});
@@ -3233,7 +3233,7 @@ hot?hot.ready(start):start(hot?.data??{});
 .wqHero svg{width:100%;height:auto;display:block}
 .wqHero.land{animation:wqLand .35s}
 @keyframes wqLand{0%{transform:translate(-50%,-100%) scale(1.1,.85)}100%{transform:translate(-50%,-100%) scale(1)}}
-.wqHero.go{animation:wqGoUp .8s cubic-bezier(.5,0,.75,0) forwards}
+.wqHero.takeoff{animation:wqGoUp .8s cubic-bezier(.5,0,.75,0) forwards}
 @keyframes wqGoUp{0%{transform:translate(-50%,-100%)}30%{transform:translate(-50%,-90%) scale(1.1,.85)}100%{transform:translate(-50%,-400%) scale(.6);opacity:0}}
 .wqFlag{position:absolute;right:4%;top:16%;font-size:clamp(26px,5dvh,40px);z-index:1}
 .wqFoot{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:clamp(12px,2.6dvh,24px)}
@@ -3268,5 +3268,6 @@ hot?hot.ready(start):start(hot?.data??{});
 @keyframes balRise{0%{transform:none}22%{transform:scale(1.18)}100%{transform:translateY(var(--up,-40px)) scale(1.06)}}
 @keyframes balHover{0%,100%{transform:translateY(var(--up,-40px)) scale(1.06)}50%{transform:translateY(calc(var(--up,-40px) + 8px)) scale(1.06)}}
 </style>
+<style>.wqFloe.nope,.wqFloe.lk.nope{animation:none!important}</style>
 </body>
 </html>
