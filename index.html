@@ -2051,7 +2051,8 @@ $('lsSky').addEventListener('click',e=>{const c=e.target.closest('.lsChoice');if
 $('lsBack').addEventListener('click',()=>{tone([523,659]);lsChoose();speak('어떤 풍선을 터뜨릴까?')});
 // ===== 낱말 구출 =====
 const WQB=[['아이','👶'],['우유','🥛'],['나무','🌳'],['사자','🦁'],['바다','🌊'],['오이','🥒'],['모자','🧢'],['하마','🦛'],['포도','🍇'],['기차','🚂'],['버스','🚌'],['피자','🍕'],['가지','🍆'],['거미','🕷️'],['오리','🦆'],['고구마','🍠'],['바나나','🍌'],['토마토','🍅'],['나비','🦋'],['치즈','🧀'],['우주','🪐'],['코','👃'],['소','🐮'],['비','☔']];
-const WQ={lv:1,list:[],i:0,w:'',pic:'',opts:[],got:0,miss:0,busy:false,n:0,play:1};const WQ_N=8,WQ_NEED=2,WQ_NM=['','그림 보고 고르기','듣고 고르기','낱말 만들기'],WQ_DESC=['','그림을 보고 맞는 낱말을 골라요','소리만 듣고 낱말을 골라요','글자 블록으로 낱말을 만들어요'];
+const WQ={lv:1,list:[],i:0,w:'',pic:'',opts:[],got:0,miss:0,busy:false,n:0,play:1};const WQ_N=8,WQ_NEED=2,WQ_NM=['','그림 보고 고르기','그림 짝 찾기','낱말 만들기'],WQ_DESC=['','그림을 보고 맞는 낱말을 골라요','낱말을 읽고 맞는 그림을 골라요','글자 블록으로 낱말을 만들어요'];
+const wqPicOf=w=>{const x=wqPool().find(y=>y[0]===w);return x?x[1]:'❓'};const wqOptH=x=>WQ.play===2?`<button class="wqOpt picO" data-w="${x}" aria-label="그림">${wqPicOf(x)}</button>`:`<button class="wqOpt" data-w="${x}">${x}</button>`;
 const wqS=()=>{if(!P.wq)P.wq={lv:1,c:{}};return P.wq};
 const wqProg=()=>{const o=wqS(),tot=WQB.length*WQ_NEED;if(o.lv>3)return{lv:4,have:tot,tot};return{lv:o.lv,have:WQB.reduce((a,w)=>a+Math.min(o.c[w[0]]||0,WQ_NEED),0),tot}};
 const wqSel=()=>{const cur=P.allOpen?3:Math.min(3,wqS().lv);return Math.min(P.wqSel||cur,cur)};
@@ -2082,23 +2083,23 @@ $('wqBack').addEventListener('click',()=>{tone([523,659]);if($('wordq').classLis
 const wqDraw=()=>roadDraw('wq',WQ.n,WQ_N,WQ.n>=WQ_N);
 const wqGo=l=>{WQ.play=l;WQ.n=0;$('wordq').classList.remove('choosing');$('wqYard').innerHTML='';$('wqMain').style.visibility='hidden';wqDraw();cardIntro('wq','히히, 낱말을 숲속에 다 숨겼지롱!',()=>wqStart())};
 const wqStart=()=>{const o=wqS(),pool=wqPool();let L=shuffle(pool).sort((a,b)=>(o.c[a[0]]||0)-(o.c[b[0]]||0));while(L.length<WQ_N)L=L.concat(shuffle(pool));WQ.list=L.slice(0,WQ_N);WQ.i=0;$('wqMain').style.visibility='';wqNext()};
-const wqSpeakQ=()=>speak(WQ.w+'!',null,{rate:.85});
+const wqSpeakQ=()=>WQ.play===2?speak('이 낱말에 맞는 그림을 찾아 봐!'):speak(WQ.w+'!',null,{rate:.85});
 const wqNext=()=>{if(WQ.i>=WQ.list.length)return wqDone();const [w,pic]=WQ.list[WQ.i];WQ.w=w;WQ.pic=pic;WQ.got=0;WQ.miss=0;WQ.busy=false;
- const L=WQ.play,pool=wqPool().map(x=>x[0]).filter(x=>x!==w);$('wqPic').textContent=L===2?'❓':pic;$('wordq').dataset.l=L;
+ const L=WQ.play,pool=wqPool().map(x=>x[0]).filter(x=>x!==w);$('wqPic').textContent=L===2?w:pic;$('wordq').dataset.l=L;
  if(L<3){const same=shuffle(pool.filter(x=>[...x].length===[...w].length)),others=shuffle(pool);const dec=uniq([...same,...others]).slice(0,L===1?1:2);WQ.opts=shuffle([w,...dec]);$('wqSlots').innerHTML='';
-  $('wqOpts').innerHTML=WQ.opts.map(x=>`<button class="wqOpt" data-w="${x}">${x}</button>`).join('')}
+  $('wqOpts').innerHTML=WQ.opts.map(wqOptH).join('')}
  else{const syl=[...w],dec=shuffle(uniq(pool.flatMap(x=>[...x])).filter(y=>!syl.includes(y))).slice(0,2);$('wqSlots').innerHTML=syl.map(()=>'<span class="wqSlot"></span>').join('');
   $('wqOpts').innerHTML=shuffle([...syl,...dec]).map((y,i)=>`<button class="wqOpt blk" data-y="${y}" data-i="${i}">${y}</button>`).join('')}
- $('wqSay').textContent=L===1?'그림에 맞는 낱말을 골라 봐!':L===2?'소리를 듣고 낱말을 골라 봐!':'글자 블록으로 낱말을 만들어 봐!';
+ $('wqSay').textContent=L===1?'그림에 맞는 낱말을 골라 봐!':L===2?'낱말을 읽고 맞는 그림을 골라 봐!':'글자 블록으로 낱말을 만들어 봐!';
  setTimeout(()=>{if(L===3)speak(w+'! 글자를 순서대로 끼워 봐!',null,{rate:.85});else wqSpeakQ()},300)};
 $('wqSpk').addEventListener('click',()=>{tone([659]);speak(WQ.w+'!',null,{rate:.85})});
 const wqOk=()=>{WQ.busy=true;WQ.n++;const o=wqS();if(o.lv<=3&&WQ.play===Math.min(3,o.lv)&&WQ.miss===0&&WQB.some(x=>x[0]===WQ.w)){o.c[WQ.w]=(o.c[WQ.w]||0)+1;const pg=wqProg();if(pg.have>=pg.tot&&o.lv<=3){o.lv++;o.c={};WQ.lvUp=o.lv}}save();
- wqDraw();vilDizzy('wq');$('wqPic').textContent=WQ.pic;heroCheer($('wqPic'),900,0,null,true);const pk=vPick('pop');const nx=()=>{WQ.i++;setTimeout(wqNext,450)};speak(WQ.w+'!',nx)};
+ wqDraw();vilDizzy('wq');if(WQ.play!==2)$('wqPic').textContent=WQ.pic;else{const r=document.querySelector('#wqOpts .wqOpt.right');r&&r.classList.add('reveal')}heroCheer($('wqPic'),900,0,null,true);const pk=vPick('pop');const nx=()=>{WQ.i++;setTimeout(wqNext,450)};speak(WQ.w+'!',nx)};
 const wqSwap=b=>{const w=b.dataset.w,cur=WQ.opts.filter(x=>x!==w),cand=shuffle(wqPool().map(x=>x[0]).filter(x=>x!==WQ.w&&x!==w&&!cur.includes(x))),same=cand.filter(x=>[...x].length===[...WQ.w].length),nw=same[0]||cand[0];
- WQ.opts=shuffle(nw?[...cur,nw]:cur);if(WQ.opts.length>1&&WQ.opts[0]===WQ.w&&Math.random()<.5)WQ.opts.reverse();$('wqOpts').innerHTML=WQ.opts.map(x=>`<button class="wqOpt pop" data-w="${x}">${x}</button>`).join('')};
+ WQ.opts=shuffle(nw?[...cur,nw]:cur);if(WQ.opts.length>1&&WQ.opts[0]===WQ.w&&Math.random()<.5)WQ.opts.reverse();$('wqOpts').innerHTML=WQ.opts.map(x=>wqOptH(x).replace('class="wqOpt','class="wqOpt pop')).join('')};
 const wqBad=(b,hint,wrong)=>{WQ.miss++;boing();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');WQ.busy=true;
  const glow=()=>{if(WQ.miss<2)return;const ok=WQ.play<3?document.querySelector(`#wqOpts .wqOpt[data-w="${WQ.w}"]`):document.querySelector(`#wqOpts .wqOpt[data-y="${[...WQ.w][WQ.got]}"]:not(.used)`);ok&&ok.classList.add('glow')};
- vilFly('wq',b,'',()=>{WQ.busy=false;if(WQ.play<3)wqSwap(b);glow();if(WQ.play===2)speak('다시 들어 봐! '+WQ.w+'!',null,{rate:.85});else if(WQ.play===3)speak(WQ.w+'!',null,{rate:.85})},
+ vilFly('wq',b,'',()=>{WQ.busy=false;if(WQ.play<3)wqSwap(b);glow();if(WQ.play===2)speak('낱말을 다시 읽어 봐!');else if(WQ.play===3)speak(WQ.w+'!',null,{rate:.85})},
   {html:'이건 <b class="vfW">'+wrong+'</b>'+J(wrong,'이었어','였어').slice(wrong.length)+'!',say:'이건, '+J(wrong,'이었어!','였어!')})};
 $('wqOpts').addEventListener('click',e=>{const b=e.target.closest('.wqOpt');if(!b||WQ.busy||b.classList.contains('used'))return;
  if(WQ.play<3){if(b.dataset.w===WQ.w){b.classList.add('right');wqOk()}else wqBad(b,WQ.play===1?'그림을 잘 보고 다시 골라 봐!':'다시 들어 봐!',b.dataset.w);return}
@@ -3272,5 +3273,10 @@ hot?hot.ready(start):start(hot?.data??{});
 <style>.wqFloe.nope,.wqFloe.lk.nope{animation:none!important}</style>
 <style>.wqIceSvg{filter:none!important}.wqFloe,.wqFloe:focus,.wqFloe:active,.wqFloe:focus-visible{outline:none!important;background:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent!important;user-select:none;-webkit-user-select:none}.wqFloe *{-webkit-tap-highlight-color:transparent}</style>
 <style>#wqGo{display:none!important}</style>
+<style>
+#wordq[data-l="2"] .wqPic{font-family:Jua,sans-serif;opacity:1!important;font-size:clamp(56px,min(13dvh,14vw),120px)!important;background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:.05em .45em;line-height:1.25;color:var(--ink)}
+#wordq[data-l="2"] #wqSpk{display:none}
+#wqOpts .wqOpt.picO{font-size:clamp(48px,min(10dvh,12vw),86px);line-height:1;padding:.18em .3em}
+</style>
 </body>
 </html>
